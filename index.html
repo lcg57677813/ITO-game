@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ITO 洁面闯关 × 校友会</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'PingFang SC', 'Helvetica Neue', sans-serif;
+    background: linear-gradient(135deg, #f5f0eb 0%, #ede8e3 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ===== 页面切换 ===== */
+  .page { display: none; width: 100vw; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+  .page.active { display: flex; }
+
+  /* ===== 开始页 ===== */
+  #page-start { background: linear-gradient(160deg, #fff8f5 0%, #f0ebe6 100%); }
+
+  .logo-area { text-align: center; margin-bottom: 32px; }
+  .logo-brand {
+    font-size: 52px; font-weight: 900; letter-spacing: 6px;
+    background: linear-gradient(135deg, #c8956c, #a0714f);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .logo-sub { font-size: 14px; color: #a08060; margin-top: 4px; letter-spacing: 2px; }
+
+  .towel-hero {
+    width: 140px; height: 140px; margin: 0 auto 28px;
+    background: linear-gradient(145deg, #fff, #f5ede6);
+    border-radius: 50%;
+    box-shadow: 0 12px 40px rgba(200,149,108,0.25), 0 2px 8px rgba(200,149,108,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 72px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  .start-title { font-size: 22px; font-weight: 700; color: #5a3e2b; text-align: center; margin-bottom: 8px; }
+  .start-desc { font-size: 14px; color: #8a6a50; text-align: center; line-height: 1.8; margin-bottom: 32px; }
+
+  .rule-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px 20px;
+    width: 100%;
+    max-width: 340px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 20px rgba(160,113,79,0.12);
+  }
+  .rule-card h3 { font-size: 13px; color: #c8956c; font-weight: 700; margin-bottom: 10px; letter-spacing: 1px; }
+  .rule-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; font-size: 13px; color: #6b4c35; line-height: 1.6; }
+  .rule-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .btn-start {
+    background: linear-gradient(135deg, #c8956c, #a0714f);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 16px 56px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(200,149,108,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    -webkit-appearance: none;
+  }
+  .btn-start:active { transform: scale(0.96); box-shadow: 0 4px 12px rgba(200,149,108,0.3); }
+
+  /* ===== 倒计时页 ===== */
+  #page-countdown { background: linear-gradient(160deg, #fff8f5 0%, #f0ebe6 100%); }
+  .countdown-number {
+    font-size: 120px; font-weight: 900; color: #c8956c;
+    animation: pulse 1s ease-in-out;
+    text-shadow: 0 8px 30px rgba(200,149,108,0.3);
+  }
+  @keyframes pulse { 0%{transform:scale(0.5);opacity:0} 60%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+  .countdown-text { font-size: 18px; color: #8a6a50; margin-top: 16px; letter-spacing: 2px; }
+
+  /* ===== 游戏页 ===== */
+  #page-game {
+    background: linear-gradient(160deg, #fff8f5 0%, #ede5dc 100%);
+    justify-content: flex-start;
+    padding: 0;
+    position: relative;
+  }
+
+  .game-header {
+    width: 100%;
+    padding: 16px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 12px rgba(160,113,79,0.1);
+    position: relative;
+    z-index: 10;
+  }
+
+  .hud-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .hud-label { font-size: 10px; color: #a08060; letter-spacing: 1px; font-weight: 600; }
+  .hud-value { font-size: 24px; font-weight: 900; color: #5a3e2b; line-height: 1; }
+  #timer-value { color: #c8956c; }
+  #timer-value.urgent { color: #e05c3a; animation: blink 0.5s ease-in-out infinite alternate; }
+  @keyframes blink { from{opacity:1} to{opacity:0.4} }
+
+  .timer-bar-wrap { flex: 1; margin: 0 16px; }
+  .timer-bar-bg { height: 8px; background: #e8ddd5; border-radius: 4px; overflow: hidden; }
+  .timer-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #c8956c, #e8b48a);
+    border-radius: 4px;
+    transition: width 0.1s linear, background 0.3s;
+  }
+  .timer-bar-fill.urgent { background: linear-gradient(90deg, #e05c3a, #f08060); }
+
+  /* 游戏画布区 */
+  .game-arena {
+    flex: 1;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* 脏污图标 */
+  .dirt-item {
+    position: absolute;
+    font-size: 36px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.1s;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+    animation: appear 0.2s ease-out;
+    z-index: 5;
+  }
+  @keyframes appear { from{transform:scale(0) rotate(-20deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+  .dirt-item:active { transform: scale(0.85); }
+
+  /* 点击特效 */
+  .click-effect {
+    position: absolute;
+    font-size: 22px;
+    font-weight: 900;
+    color: #c8956c;
+    pointer-events: none;
+    z-index: 20;
+    animation: floatUp 0.7s ease-out forwards;
+  }
+  @keyframes floatUp { 0%{transform:translateY(0) scale(1);opacity:1} 100%{transform:translateY(-60px) scale(1.3);opacity:0} }
+
+  .burst {
+    position: absolute;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,149,108,0.6) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 15;
+    animation: burst 0.4s ease-out forwards;
+    transform: translate(-50%, -50%);
+  }
+  @keyframes burst { 0%{width:20px;height:20px;opacity:1} 100%{width:80px;height:80px;opacity:0} }
+
+  /* 背景装饰 */
+  .bg-deco {
+    position: absolute;
+    font-size: 80px;
+    opacity: 0.06;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+  }
+
+  /* combo */
+  .combo-display {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 18px;
+    font-weight: 900;
+    color: #c8956c;
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    white-space: nowrap;
+    text-shadow: 0 2px 8px rgba(200,149,108,0.4);
+  }
+  .combo-display.show { opacity: 1; animation: comboPop 0.4s ease-out; }
+  @keyframes comboPop { 0%{transform:translateX(-50%) scale(0.6)} 60%{transform:translateX(-50%) scale(1.15)} 100%{transform:translateX(-50%) scale(1)} }
+
+  /* ===== 结果页 ===== */
+  #page-result { background: linear-gradient(160deg, #fff8f5 0%, #f0ebe6 100%); }
+
+  .result-emoji { font-size: 80px; margin-bottom: 8px; animation: bounceIn 0.6s ease-out; }
+  @keyframes bounceIn { 0%{transform:scale(0)} 60%{transform:scale(1.15)} 100%{transform:scale(1)} }
+
+  .result-title { font-size: 26px; font-weight: 900; color: #5a3e2b; margin-bottom: 6px; text-align: center; }
+  .result-subtitle { font-size: 14px; color: #8a6a50; margin-bottom: 20px; text-align: center; line-height: 1.6; }
+
+  .score-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px 28px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 32px rgba(160,113,79,0.15);
+    width: 100%;
+    max-width: 320px;
+  }
+  .score-big { font-size: 64px; font-weight: 900; background: linear-gradient(135deg, #c8956c, #a0714f); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; }
+  .score-label { font-size: 13px; color: #a08060; margin-top: 4px; }
+  .score-rank { font-size: 18px; font-weight: 700; color: #5a3e2b; margin-top: 10px; }
+  .score-stars { font-size: 28px; margin-top: 4px; letter-spacing: 4px; }
+
+  .ito-plug {
+    background: linear-gradient(135deg, #fff5f0, #ffeee6);
+    border: 1.5px solid #e8c4a8;
+    border-radius: 14px;
+    padding: 14px 18px;
+    width: 100%;
+    max-width: 320px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .ito-plug p { font-size: 13px; color: #7a5540; line-height: 1.7; }
+  .ito-plug strong { color: #c8956c; }
+
+  .share-hint {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 18px;
+    width: 100%;
+    max-width: 320px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 16px rgba(160,113,79,0.1);
+  }
+  .share-hint h4 { font-size: 13px; color: #c8956c; font-weight: 700; margin-bottom: 8px; }
+  .share-text {
+    font-size: 12px; color: #6b4c35; line-height: 1.8;
+    background: #fdf8f5;
+    border-radius: 8px;
+    padding: 10px 12px;
+    border-left: 3px solid #c8956c;
+  }
+
+  .btn-row { display: flex; gap: 12px; width: 100%; max-width: 320px; }
+  .btn-secondary {
+    flex: 1;
+    background: #fff;
+    color: #c8956c;
+    border: 2px solid #c8956c;
+    border-radius: 50px;
+    padding: 13px 0;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-appearance: none;
+  }
+  .btn-primary {
+    flex: 1.4;
+    background: linear-gradient(135deg, #c8956c, #a0714f);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 13px 0;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(200,149,108,0.35);
+    -webkit-appearance: none;
+  }
+  .btn-secondary:active { background: #fdf0e8; }
+  .btn-primary:active { transform: scale(0.97); }
+
+  .footer-tag { font-size: 11px; color: #b8987a; margin-top: 16px; text-align: center; letter-spacing: 1px; }
+
+  /* 粒子 */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 20px;
+    z-index: 100;
+    animation: particleFall linear forwards;
+  }
+  @keyframes particleFall {
+    0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+    100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 开始页 ===== -->
+<div class="page active" id="page-start">
+  <div class="logo-area">
+    <div class="logo-brand">ITO</div>
+    <div class="logo-sub">日本专业护肤巾</div>
+  </div>
+  <div class="towel-hero">🧖</div>
+  <div class="start-title">ITO 洁面闯关</div>
+  <div class="start-desc">帮ITO洗脸巾消灭所有脏污<br>看看你的肌肤护理能力几颗星？</div>
+
+  <div class="rule-card">
+    <h3>📋 玩法说明</h3>
+    <div class="rule-item"><span class="rule-icon">⏱️</span><span>限时 <strong>20秒</strong>，疯狂点击屏幕上的脏污图标</span></div>
+    <div class="rule-item"><span class="rule-icon">🎯</span><span>连续点击可触发 <strong>连击加分</strong>，快准狠！</span></div>
+    <div class="rule-item"><span class="rule-icon">🏆</span><span>分数越高，护肤等级越高，截图发小红书参与抽奖！</span></div>
+    <div class="rule-item"><span class="rule-icon">🎁</span><span>现场展示得分截图，<strong>100%中奖</strong>！</span></div>
+  </div>
+
+  <button class="btn-start" onclick="startCountdown()">开始挑战 →</button>
+  <div class="footer-tag">#ITO校友会种草计划</div>
+</div>
+
+<!-- ===== 倒计时页 ===== -->
+<div class="page" id="page-countdown">
+  <div class="countdown-number" id="cd-num">3</div>
+  <div class="countdown-text">准备好了吗？</div>
+</div>
+
+<!-- ===== 游戏页 ===== -->
+<div class="page" id="page-game">
+  <div class="game-header">
+    <div class="hud-item">
+      <span class="hud-label">得分</span>
+      <span class="hud-value" id="score-display">0</span>
+    </div>
+    <div class="timer-bar-wrap">
+      <div class="timer-bar-bg">
+        <div class="timer-bar-fill" id="timer-bar"></div>
+      </div>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">剩余</span>
+      <span class="hud-value" id="timer-value">20</span>
+    </div>
+  </div>
+
+  <div class="game-arena" id="game-arena">
+    <!-- 背景装饰 -->
+    <div class="bg-deco" style="top:10%;left:5%">🧴</div>
+    <div class="bg-deco" style="top:50%;right:5%">💧</div>
+    <div class="bg-deco" style="bottom:15%;left:15%">🌿</div>
+    <!-- combo提示 -->
+    <div class="combo-display" id="combo-display"></div>
+  </div>
+</div>
+
+<!-- ===== 结果页 ===== -->
+<div class="page" id="page-result">
+  <div class="result-emoji" id="result-emoji">🏆</div>
+  <div class="result-title" id="result-title">护肤达人！</div>
+  <div class="result-subtitle" id="result-subtitle">你的皮肤已被ITO完美守护✨</div>
+
+  <div class="score-card">
+    <div class="score-big" id="final-score">0</div>
+    <div class="score-label">消灭污渍数</div>
+    <div class="score-rank" id="rank-text">护肤等级：S</div>
+    <div class="score-stars" id="rank-stars">⭐⭐⭐⭐⭐</div>
+  </div>
+
+  <div class="ito-plug">
+    <p>🧖 <strong>ITO洗脸巾</strong> 每次使用后即可丢弃<br>
+    杜绝细菌残留，比普通毛巾干净<strong>10倍</strong><br>
+    柔软亲肤 · 不掉毛 · 敏感肌友好</p>
+  </div>
+
+  <div class="share-hint">
+    <h4>📱 截图发小红书来抽奖！</h4>
+    <div class="share-text" id="share-text-content">
+      谁懂啊！今日校友会玩了个ITO洗脸巾小游戏，竟然消灭了XX个污渍！被这款洗脸巾狠狠种草了🤩 @ITO官方账号 #ITO校友会种草计划
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="restartGame()">再玩一次</button>
+    <button class="btn-primary" onclick="goToXHS()">截图去发红书 →</button>
+  </div>
+  <div class="footer-tag">#ITO校友会种草计划 · 现场展示截图即可抽奖</div>
+</div>
+
+<script>
+  // ===== 配置 =====
+  const GAME_DURATION = 20; // 秒
+  const SPAWN_INTERVAL_INIT = 800; // ms
+  const MAX_DIRT = 10; // 最多同时存在数量
+  const DIRT_ICONS = ['💧','🦠','💦','🌫️','💩','🤧','🧫','💢','🌊','😰'];
+  const DIRT_LIFETIME = 2500; // 脏污存活时间ms
+
+  // ===== 状态 =====
+  let score = 0;
+  let timeLeft = GAME_DURATION;
+  let gameTimer = null;
+  let spawnTimer = null;
+  let comboCount = 0;
+  let comboTimeout = null;
+  let spawnInterval = SPAWN_INTERVAL_INIT;
+  let isGameRunning = false;
+
+  // ===== 页面切换 =====
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ===== 倒计时 =====
+  function startCountdown() {
+    showPage('page-countdown');
+    let count = 3;
+    const cdNum = document.getElementById('cd-num');
+    cdNum.textContent = count;
+
+    const interval = setInterval(() => {
+      count--;
+      if (count <= 0) {
+        clearInterval(interval);
+        cdNum.textContent = 'GO!';
+        cdNum.style.color = '#5a3e2b';
+        setTimeout(startGame, 600);
+      } else {
+        cdNum.textContent = count;
+        // 重触动画
+        cdNum.style.animation = 'none';
+        void cdNum.offsetWidth;
+        cdNum.style.animation = 'pulse 1s ease-in-out';
+      }
+    }, 900);
+  }
+
+  // ===== 开始游戏 =====
+  function startGame() {
+    score = 0;
+    timeLeft = GAME_DURATION;
+    comboCount = 0;
+    spawnInterval = SPAWN_INTERVAL_INIT;
+    isGameRunning = true;
+
+    document.getElementById('score-display').textContent = '0';
+    document.getElementById('timer-value').textContent = GAME_DURATION;
+    document.getElementById('timer-bar').style.width = '100%';
+    document.getElementById('timer-bar').classList.remove('urgent');
+    document.getElementById('timer-value').classList.remove('urgent');
+
+    // 清空游戏区（保留背景和combo）
+    const arena = document.getElementById('game-arena');
+    arena.querySelectorAll('.dirt-item, .click-effect, .burst').forEach(el => el.remove());
+
+    showPage('page-game');
+
+    // 倒计时
+    gameTimer = setInterval(() => {
+      timeLeft--;
+      document.getElementById('timer-value').textContent = timeLeft;
+      const pct = (timeLeft / GAME_DURATION) * 100;
+      document.getElementById('timer-bar').style.width = pct + '%';
+
+      if (timeLeft <= 5) {
+        document.getElementById('timer-bar').classList.add('urgent');
+        document.getElementById('timer-value').classList.add('urgent');
+      }
+      if (timeLeft <= 0) {
+        endGame();
+      }
+    }, 1000);
+
+    // 生成脏污
+    spawnDirt();
+    spawnTimer = setInterval(() => {
+      const arena = document.getElementById('game-arena');
+      if (arena.querySelectorAll('.dirt-item').length < MAX_DIRT) {
+        spawnDirt();
+      }
+      // 随时间加速
+      if (timeLeft < 12 && spawnInterval > 500) {
+        spawnInterval = 500;
+      }
+    }, spawnInterval);
+
+    // 加速刷新生成间隔（简单处理）
+    setTimeout(() => {
+      if (!isGameRunning) return;
+      clearInterval(spawnTimer);
+      spawnTimer = setInterval(() => {
+        const arena = document.getElementById('game-arena');
+        if (arena.querySelectorAll('.dirt-item').length < MAX_DIRT) spawnDirt();
+      }, 500);
+    }, 8000);
+  }
+
+  // ===== 生成脏污图标 =====
+  function spawnDirt() {
+    const arena = document.getElementById('game-arena');
+    const w = arena.clientWidth;
+    const h = arena.clientHeight;
+    const icon = DIRT_ICONS[Math.floor(Math.random() * DIRT_ICONS.length)];
+
+    const el = document.createElement('div');
+    el.className = 'dirt-item';
+    el.textContent = icon;
+
+    const size = 48;
+    const x = Math.random() * (w - size - 20) + 10;
+    const y = Math.random() * (h - size - 60) + 30;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+
+    // 随机大小变化增加趣味
+    const scale = 0.8 + Math.random() * 0.5;
+    el.style.fontSize = (36 * scale) + 'px';
+
+    el.addEventListener('click', (e) => onDirtClick(e, el));
+    el.addEventListener('touchstart', (e) => { e.preventDefault(); onDirtClick(e.touches[0], el); }, { passive: false });
+
+    arena.appendChild(el);
+
+    // 自动消失
+    setTimeout(() => {
+      if (el.parentNode) {
+        el.style.transition = 'opacity 0.3s, transform 0.3s';
+        el.style.opacity = '0';
+        el.style.transform = 'scale(0.5)';
+        setTimeout(() => el.remove(), 300);
+      }
+    }, DIRT_LIFETIME);
+  }
+
+  // ===== 点击脏污 =====
+  function onDirtClick(e, el) {
+    if (!isGameRunning || !el.parentNode) return;
+
+    const arena = document.getElementById('game-arena');
+    const rect = arena.getBoundingClientRect();
+    const cx = (e.clientX || e.pageX) - rect.left;
+    const cy = (e.clientY || e.pageY) - rect.top;
+
+    // combo
+    comboCount++;
+    clearTimeout(comboTimeout);
+    comboTimeout = setTimeout(() => { comboCount = 0; }, 1200);
+
+    // 分数
+    let pts = 1;
+    if (comboCount >= 5) pts = 4;
+    else if (comboCount >= 3) pts = 2;
+    score += pts;
+    document.getElementById('score-display').textContent = score;
+
+    // 爆炸效果
+    const burst = document.createElement('div');
+    burst.className = 'burst';
+    burst.style.left = cx + 'px';
+    burst.style.top = cy + 'px';
+    arena.appendChild(burst);
+    setTimeout(() => burst.remove(), 400);
+
+    // 得分浮动
+    const floatEl = document.createElement('div');
+    floatEl.className = 'click-effect';
+    floatEl.textContent = pts > 1 ? `+${pts} 连击!` : `+${pts}`;
+    floatEl.style.left = (cx - 20) + 'px';
+    floatEl.style.top = (cy - 10) + 'px';
+    if (pts > 1) floatEl.style.color = '#e05c3a';
+    arena.appendChild(floatEl);
+    setTimeout(() => floatEl.remove(), 700);
+
+    // combo显示
+    if (comboCount >= 3) {
+      const comboEl = document.getElementById('combo-display');
+      comboEl.textContent = comboCount >= 5 ? `🔥 ${comboCount}连击 SUPER！` : `⚡ ${comboCount}连击！`;
+      comboEl.classList.remove('show');
+      void comboEl.offsetWidth;
+      comboEl.classList.add('show');
+    }
+
+    el.remove();
+
+    // 立即补充一个
+    setTimeout(() => {
+      if (isGameRunning && arena.querySelectorAll('.dirt-item').length < MAX_DIRT - 2) {
+        spawnDirt();
+      }
+    }, 150);
+  }
+
+  // ===== 结束游戏 =====
+  function endGame() {
+    isGameRunning = false;
+    clearInterval(gameTimer);
+    clearInterval(spawnTimer);
+
+    setTimeout(() => {
+      showResult();
+    }, 300);
+  }
+
+  // ===== 显示结果 =====
+  function showResult() {
+    showPage('page-result');
+
+    document.getElementById('final-score').textContent = score;
+
+    // 评级
+    let emoji, title, subtitle, stars, rankText;
+    if (score >= 35) {
+      emoji = '👑'; title = '护肤女王/国王！'; subtitle = `消灭了 ${score} 个污渍，肌肤已升华✨`;
+      stars = '⭐⭐⭐⭐⭐'; rankText = '护肤等级：S+';
+    } else if (score >= 25) {
+      emoji = '🏆'; title = '洁面达人！'; subtitle = `消灭了 ${score} 个污渍，皮肤状态绝绝子！`;
+      stars = '⭐⭐⭐⭐⭐'; rankText = '护肤等级：S';
+    } else if (score >= 18) {
+      emoji = '🌟'; title = '护肤高手！'; subtitle = `消灭了 ${score} 个污渍，继续努力！`;
+      stars = '⭐⭐⭐⭐'; rankText = '护肤等级：A';
+    } else if (score >= 10) {
+      emoji = '💪'; title = '护肤新手！'; subtitle = `消灭了 ${score} 个污渍，还有进步空间~`;
+      stars = '⭐⭐⭐'; rankText = '护肤等级：B';
+    } else {
+      emoji = '🤔'; title = '护肤小白！'; subtitle = `只消灭了 ${score} 个污渍，快用ITO补救！`;
+      stars = '⭐⭐'; rankText = '护肤等级：C';
+    }
+
+    document.getElementById('result-emoji').textContent = emoji;
+    document.getElementById('result-title').textContent = title;
+    document.getElementById('result-subtitle').textContent = subtitle;
+    document.getElementById('rank-text').textContent = rankText;
+    document.getElementById('rank-stars').textContent = stars;
+
+    // 小红书文案
+    document.getElementById('share-text-content').innerHTML =
+      `谁懂啊！今日校友会玩了ITO洗脸巾小游戏，消灭了 <strong>${score}</strong> 个污渍，护肤等级 <strong>${rankText.split('：')[1]}</strong>！被ITO狠狠种草了🤩<br>@ITO官方账号 <strong>#ITO校友会种草计划</strong>`;
+
+    // 撒花
+    if (score >= 18) launchParticles();
+  }
+
+  // ===== 撒花效果 =====
+  function launchParticles() {
+    const icons = ['🌸','✨','🎉','💫','🌟','🎊','💐'];
+    for (let i = 0; i < 18; i++) {
+      setTimeout(() => {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.textContent = icons[Math.floor(Math.random() * icons.length)];
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.top = '-30px';
+        p.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 3000);
+      }, i * 120);
+    }
+  }
+
+  // ===== 重新开始 =====
+  function restartGame() {
+    startCountdown();
+  }
+
+  // ===== 跳转小红书 =====
+  function goToXHS() {
+    // 提示截图，小红书无法直接跳转发帖，引导手动操作
+    alert('📱 请截图当前页面\n然后打开小红书发帖\n带上话题 #ITO校友会种草计划\n并 @ITO官方账号\n现场展示给我们登记即可抽奖！🎁');
+  }
+</script>
+</body>
+</html>
